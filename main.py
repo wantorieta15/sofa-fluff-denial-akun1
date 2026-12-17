@@ -16,6 +16,7 @@ import os
 import sys
 
 MAX_BYTES = 1048576  # 1 MiB hard cap for the image bounty
+MIN_BYTES = 8192  # a real 1024x1024 JPEG is never this tiny; guards stubs
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.join(HERE, "sofa.jpg")
 
@@ -27,6 +28,12 @@ def load_and_check(path):
 
     if not payload:
         raise ValueError("sofa.jpg is empty")
+    if len(payload) < MIN_BYTES:
+        raise ValueError(
+            "sofa.jpg is only %d bytes, under the %d byte minimum for "
+            "a 1024x1024 image (truncated or placeholder file?)"
+            % (len(payload), MIN_BYTES)
+        )
     if len(payload) > MAX_BYTES:
         raise ValueError(
             "sofa.jpg is %d bytes, over the %d byte cap"
